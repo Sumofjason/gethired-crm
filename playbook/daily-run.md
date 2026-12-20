@@ -29,7 +29,7 @@ Runs when the user says "find more jobs", "check email", "check the CRM", or on 
 - Each API is counted on its own; usage shows at the end and on the board. Never raise a cap or rerun the paid sources the same day without the user's OK. Never print keys.
 - Board listings from JSearch need a check on the company's own careers page before a letter is written.
 
-## 4. Judge each candidate (The AI, not the script)
+## 4. Judge each candidate (you, not the script)
 - Read the full posting. Apply `my-profile.md` and the `commute`, `travel` and `work_setup` notes in `feed/search.json`: drop anything that breaks a drop rule (location, work setup, language, role type), duplicates, and staffing-agency or commission-only listings unless the profile allows them.
 - Use the user's past skip reasons (`skip_reason`, notes on Skipped jobs; the "Why you pass" table on the Scorecard) as signals.
 - Grade `fit` A/B/C, add `flags` (travel, missing must-have, entry-level, posting date unknown) and a one-sentence `fit_summary`.

@@ -148,7 +148,7 @@ const lk=(f,l)=>f?`<a href="${encodeURI(f)}" target="_blank">${l}</a>`:"";
 // The workflow, left to right. "to" is the status a job gets when dropped in that column.
 const COLS=[
  {key:"review",title:"Opportunities",st:["To Review"],to:"To Review",hint:"Approve → AI applies. Skip → closed.",stale:3},
- {key:"claude",title:"Your AI is applying",st:["Approved"],to:"Approved",hint:"Your AI submits these at its next check-in."},
+ {key:"claude",title:"AI is applying",st:["Approved"],to:"Approved",hint:"Your AI submits these at its next check-in."},
  {key:"todo",title:"My to-do",st:["Manual"],to:"Manual",hint:"Needs you. Apply, then tap Applied ✓.",stale:3},
  {key:"applied",title:"Applied",st:["Applied"],to:"Applied",hint:"Waiting to hear. Connect with the hiring team (Follow-ups tab).",stale:14},
  {key:"interview",title:"Interviewing",st:["Screening","Interviewing","Final Round"],to:"Interviewing",hint:"Log each interview in the job.",stale:7},
@@ -179,7 +179,7 @@ function postedLine(a){
 function card(a,col){
  const meta=[a.comp_posted,a.work_mode||a.location].filter(Boolean).map(esc).join(" · ");
  const applied=a.status==="Applied"&&a.date_applied?` · ${days(a.date_applied)}d ago`:"";
- const why=a.status==="Manual"&&a.manual_reason?`<div class="why">${esc(a.manual_reason.split(". ")[0])}.</div>`:"";
+ const why=a.status==="Manual"&&a.manual_reason?`<div class="why">${esc(a.manual_reason.split(". ")[0].replace(/[.!?]+\s*$/,""))}.</div>`:"";
  return `<div class="card ${isStale(a,col)?"stale":""}" draggable="${LIVE}" data-id="${a.id}" title="Click for details${LIVE?" · drag to move":""}">
  <div class="co">${esc(a.company)}${a.fit?`<span class="fit f${esc(a.fit)}">${esc(a.fit)}</span>`:""}${a.excitement?` <span class="mute" style="font-size:12px">${"★".repeat(+a.excitement)}</span>`:""}</div>
  <div class="ro">${esc(a.role)}</div>${meta||applied?`<div class="meta">${meta}${applied}</div>`:""}${postedLine(a)}${mailLine(a)}${why}${nextLine(a)}${quick(a)}</div>`}
@@ -207,7 +207,7 @@ function render(){
  const n=s=>D.apps.filter(a=>s.includes(a.status)).length;
  const due=D.apps.filter(a=>a.next_action_date&&a.next_action_date<=today()&&!["Skipped","Rejected","Withdrawn","Ghosted","Target"].includes(a.status));
  const staleApplied=D.apps.filter(a=>a.status==="Applied"&&isStale(a,COLS[3]));
- const items=[[n(["To Review"]),"opportunities","review"],[n(["Manual"]),"to apply yourself","todo"],[due.length,"follow-ups due","due",true],[staleApplied.length,"applied 2+ weeks ago with no update","applied",true]].filter(x=>x[0]);
+ const items=[[n(["To Review"]),n(["To Review"])===1?"opportunity":"opportunities","review"],[n(["Manual"]),"to apply yourself","todo"],[due.length,due.length===1?"follow-up due":"follow-ups due","due",true],[staleApplied.length,"applied 2+ weeks ago with no update","applied",true]].filter(x=>x[0]);
  $("#today").innerHTML=`<span class="lbl">Today:</span>`+(items.length?items.map(([c,l,k,hot])=>`<span class="chip ${hot?"hot":""}" data-jump="${k}"><b>${c}</b>${l}</span>`).join(""):`<span class="chip ok">All caught up</span>`);
  // board
  $("#board").innerHTML=COLS.map(c=>{const L=A.filter(a=>c.st.includes(a.status)).sort((x,y)=>(x.next_action_date||"9")<(y.next_action_date||"9")?-1:1);

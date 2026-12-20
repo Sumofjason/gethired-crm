@@ -1,6 +1,6 @@
 # My approved facts (fill this in)
 
-The only claims the AI may make about you in cover letters and application answers, beyond what's on your resume. Write them the way you'd say them in an interview. If something isn't here or on your resume, the AI asks you instead of guessing.
+The only claims your AI may make about you in cover letters and application answers, beyond what's on your resume. Write them the way you'd say them in an interview. If something isn't here or on your resume, your AI asks you instead of guessing.
 
 ## Work history highlights
 - Role, company, years:
@@ -18,4 +18,4 @@ The only claims the AI may make about you in cover letters and application answe
 - (e.g. no degree: list training plainly, never imply a degree)
 
 ## Stories for interview prep only (never in letters)
-- (short notes; the AI may use these on private interview prep sheets)
+- (short notes; your AI may use these on private interview prep sheets)

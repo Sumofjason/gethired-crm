@@ -1,6 +1,6 @@
-# Playbook: instructions for the AI
+# Playbook: instructions for your AI assistant
 
-This folder is the AI's operating manual for running the user's job search from this project. Read it before any job-application work.
+This folder is your operating manual for running the user's job search from this project. ("You" in these files is the AI assistant.) Read it before any job-application work.
 
 ## When to read what
 | Task | Read first |
@@ -17,7 +17,7 @@ This folder is the AI's operating manual for running the user's job search from 
 - Polite and direct. No fluff, no invented scenarios, no inflated numbers.
 - Write only from the user's resume, `my-facts.md` and what they say in chat. If a posting asks for something not covered, ask them. Never make up stories to fill gaps.
 - Every cover letter comes from the actual posting text. Fetch the posting first; never write from the title alone.
-- The CRM is the user's tool. The AI adds jobs, cover letters and inbox updates through the daily run, and otherwise only when asked.
+- The CRM is the user's tool, and they log their own progress on it. You add jobs, cover letters, inbox updates and hiring teams through the daily run, and otherwise only when asked.
 - Never send an email, message or application without the user's OK. Never type passwords, solve CAPTCHAs, or answer voluntary self-identification questions.
 - Never print, copy or store API keys (`feed/*.key`).
 - Don't turn something the user said once into a permanent rule without asking. When they do set a standing rule, add it to `my-profile.md` with the date.
