@@ -142,6 +142,8 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const today=()=>new Date().toLocaleDateString("en-CA");
 const days=d=>d?Math.floor((new Date(today())-new Date(String(d).slice(0,10)))/864e5):null;
+// Links from job postings and APIs: allow only web, email and local file links (no "javascript:" links)
+const safeUrl=u=>{u=String(u||"").trim();return /^(https?:|mailto:|\/)/i.test(u)?u:"#"};
 const RESUME_DEFAULT="library/resumes/resume.pdf";
 const lk=(f,l)=>f?`<a href="${encodeURI(f)}" target="_blank">${l}</a>`:"";
 
@@ -168,7 +170,7 @@ function nextLine(a){if(!a.next_action&&!a.next_action_date)return "";const due=
 function quick(a){
  if(!LIVE)return "";
  if(a.status==="To Review")return `<div class="qa"><button class="btn sm ok" data-q="Approved" data-id="${a.id}">Approve</button><button class="btn sm no" data-q="Skipped" data-id="${a.id}">Skip</button></div>`;
- if(a.status==="Manual")return `<div class="qa"><button class="btn sm ok" data-q="Applied" data-id="${a.id}">Applied ✓</button>${a.posting_url?`<a class="btn sm" href="${esc(a.posting_url)}" target="_blank" data-stop>Open job</a>`:""}</div>`;
+ if(a.status==="Manual")return `<div class="qa"><button class="btn sm ok" data-q="Applied" data-id="${a.id}">Applied ✓</button>${a.posting_url?`<a class="btn sm" href="${esc(safeUrl(a.posting_url))}" target="_blank" data-stop>Open job</a>`:""}</div>`;
  if(a.status==="Applied")return `<div class="qa"><button class="btn sm" data-q="Interviewing" data-id="${a.id}">Got interview</button><button class="btn sm no" data-q="Rejected" data-id="${a.id}">Rejected</button></div>`;
  return "";}
 function postedLine(a){
@@ -269,20 +271,20 @@ function openDrawer(id,keep){const a=D.apps.find(x=>x.id===id);if(!a){closeDrawe
  const fit=a.fit_summary||a.flags?`<div class="fld"><label>Fit${a.fit?" "+esc(a.fit):""}</label><div class="box">${esc(a.fit_summary||"")}${a.flags?`<div style="margin-top:6px;color:var(--warn)">Watch for: ${a.flags.split(";").map(x=>esc(x.trim())).filter(Boolean).join(" · ")}</div>`:""}</div></div>`:"";
  $("#drawer").innerHTML=`<button class="btn sm x">Close</button>
  <h3>${esc(a.company)}</h3><div style="margin-top:2px">${esc(a.role)}</div><div class="mute" style="margin-top:4px;font-size:13px">${[a.location,a.work_mode,a.comp_posted].filter(Boolean).map(esc).join(" · ")}</div>
- <div class="fld links">${a.posting_url?`<a href="${esc(a.posting_url)}" target="_blank">Job posting</a>`:""}${lk(a.cover_letter_file,"Cover letter")}${lk(a.resume_file||((D&&D.me&&D.me.resume_file)||RESUME_DEFAULT),"Resume")}${lk(a.posting_file,"Saved posting")}${lk(a.prep_file,"Interview prep")}</div>
+ <div class="fld links">${a.posting_url?`<a href="${esc(safeUrl(a.posting_url))}" target="_blank">Job posting</a>`:""}${lk(a.cover_letter_file,"Cover letter")}${lk(a.resume_file||((D&&D.me&&D.me.resume_file)||RESUME_DEFAULT),"Resume")}${lk(a.posting_file,"Saved posting")}${lk(a.prep_file,"Interview prep")}</div>
  <div class="fld"><label>Stage</label><select id="d-stage" ${ro}>${STAGES.map(([v,l])=>`<option value="${v}" ${v===a.status||(v==="Interviewing"&&["Screening","Final Round"].includes(a.status))?"selected":""}>${l}</option>`).join("")}</select></div>
  ${reason}
  <div class="fld"><label>Emails (job-search inbox)</label><div class="box">
   <div style="margin-bottom:8px;display:flex;gap:8px;align-items:center"><span style="white-space:nowrap">Applied with:</span><select id="d-inbox" ${ro}><option value="">Not set</option><option value="jobsearch" ${a.apply_email==="jobsearch"?"selected":""}>Job-search email</option><option value="personal" ${a.apply_email==="personal"?"selected":""}>Personal email</option></select></div>
   <label class="ck"><input type="checkbox" id="d-conf" ${a.mail_confirmed==="1"?"checked":""} ${ro}> Confirmation email received${a.mail_confirmed_at?` <span class="mute">(${esc(a.mail_confirmed_at)})</span>`:""}</label>
   <label class="ck"><input type="checkbox" id="d-rep" ${a.mail_reply==="1"?"checked":""} ${ro}> Reply from the company${a.mail_reply_at?` <span class="mute">(${esc(a.mail_reply_at)})</span>`:""}</label>
-  ${a.mail_thread?`<div style="margin-top:4px"><a href="${esc(a.mail_thread)}" target="_blank">Open email thread</a></div>`:""}</div></div>
+  ${a.mail_thread?`<div style="margin-top:4px"><a href="${esc(safeUrl(a.mail_thread))}" target="_blank">Open email thread</a></div>`:""}</div></div>
  <div class="fld"><label>Next step</label><div class="row2"><input id="d-next" placeholder="e.g. Message hiring manager on LinkedIn" value="${esc(a.next_action||"")}" ${ro}><input id="d-date" type="date" style="flex:0 0 150px" value="${esc(a.next_action_date||"")}" ${ro}></div></div>
  <div class="fld"><label>How excited are you?</label><div class="stars">${[1,2,3,4,5].map(i=>`<button data-star="${i}" class="${(+a.excitement||0)>=i?"on":""}" ${ro}>★</button>`).join("")}</div></div>
  <div class="fld"><label>Notes</label><textarea id="d-notes" ${ro}>${esc(a.user_notes||"")}</textarea></div>
  ${LIVE?`<button class="btn pri" id="d-save" style="margin-top:10px">Save</button> <span id="d-ok" class="mute"></span>`:""}
  ${fit}
- <div class="fld"><label>People</label>${cs.map(c=>`<div class="box" style="margin-bottom:6px"><b>${esc(c.name)}</b>${c.title?" · "+esc(c.title):""}${c.relationship?` <span class="mute">(${esc(c.relationship)})</span>`:""}${c.linkedin?` · <a href="${esc(c.linkedin)}" target="_blank">LinkedIn</a>`:""}${c.email?` · ${esc(c.email)}`:""}</div>`).join("")||'<div class="mute" style="font-size:13px">No one yet.</div>'}
+ <div class="fld"><label>People</label>${cs.map(c=>`<div class="box" style="margin-bottom:6px"><b>${esc(c.name)}</b>${c.title?" · "+esc(c.title):""}${c.relationship?` <span class="mute">(${esc(c.relationship)})</span>`:""}${c.linkedin?` · <a href="${esc(safeUrl(c.linkedin))}" target="_blank">LinkedIn</a>`:""}${c.email?` · ${esc(c.email)}`:""}</div>`).join("")||'<div class="mute" style="font-size:13px">No one yet.</div>'}
  ${LIVE?`<div class="row2" style="margin-top:6px"><input id="c-name" placeholder="Name"><input id="c-title" placeholder="Title / role"></div><div class="row2" style="margin-top:6px"><input id="c-li" placeholder="LinkedIn URL or email"><button class="btn sm" id="c-add" style="flex:0 0 auto">Add person</button></div>`:""}</div>
  <div class="fld"><label>Interviews & activity</label>
  ${LIVE?`<div class="row2"><select id="l-type" style="flex:0 0 130px"><option value="interview">Interview</option><option value="screen">Recruiter screen</option><option value="email">Email</option><option value="call">Call</option><option value="outreach">LinkedIn message</option><option value="follow-up">Follow-up</option><option value="note">Note</option></select><input id="l-date" type="date" value="${today()}" style="flex:0 0 150px"></div><div class="row2" style="margin-top:6px"><input id="l-sum" placeholder="What happened / who with"><button class="btn sm" id="l-add" style="flex:0 0 auto">Log it</button></div>`:""}
@@ -464,7 +466,7 @@ function renderRecon(){if(MODE!=="recon")return;const C=D.companies||[];const q=
 function openCompany(id){const c=(D.companies||[]).find(x=>x.id===id);if(!c)return;openId=null;const ro=LIVE?"":"disabled";
  const roles=(c.roles||"").split("; ").filter(Boolean);
  $("#drawer").innerHTML=`<button class="btn sm x">Close</button><h3>${esc(c.name)}</h3><div class="mute" style="margin-top:2px">${esc(c.category||"")}${c.source?" · "+esc(c.source):""}</div>
- <div class="fld links">${c.careers_url?`<a href="${esc(c.careers_url)}" target="_blank">Careers page</a>`:'<span class="mute">Careers page not found yet</span>'}${c.gen_url?`<a href="${esc(c.gen_url)}" target="_blank">General application: ${esc(c.gen_title)}</a>`:""}</div>
+ <div class="fld links">${c.careers_url?`<a href="${esc(safeUrl(c.careers_url))}" target="_blank">Careers page</a>`:'<span class="mute">Careers page not found yet</span>'}${c.gen_url?`<a href="${esc(safeUrl(c.gen_url))}" target="_blank">General application: ${esc(c.gen_title)}</a>`:""}</div>
  ${c.claude_rec?`<div class="fld"><label>AI pick</label><div class="box"><span class="rec rec-${(c.claude_rec||"").replace(/[^a-z]/gi,"").toLowerCase()}">${esc(c.claude_rec)}</span> ${esc(c.claude_why||"")}${c.remote_share?`<div class="mute" style="margin-top:4px;font-size:12.5px">${esc(c.remote_share)}% of its postings in your area mention remote work.</div>`:""}</div></div>`:""}
  <div class="fld"><label>Your rating</label><div class="stars">${[1,2,3,4,5].map(i=>`<button data-star="${i}" class="${(+c.rating||0)>=i?"on":""}" ${ro} title="${i} of 5 (click again to clear)">★</button>`).join("")}</div></div>
  <div class="fld"><label>Status</label><select id="co-st" ${ro}>${CSTAT.map(x=>`<option ${x===c.status?"selected":""}>${x}</option>`).join("")}</select></div>

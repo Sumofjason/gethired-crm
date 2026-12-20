@@ -395,13 +395,28 @@ def cmd_serve(a):
     page = os.path.join(ROOT, "review.html")
     class H(http.server.BaseHTTPRequestHandler):
         def log_message(self, *x): pass
+        def allowed(self):
+            """Only this computer may use the board: the Host must be this local server (blocks DNS-rebinding),
+            and any page sending changes must be the board itself (blocks other websites posting to it)."""
+            port = self.server.server_address[1]
+            local = {"127.0.0.1:%d" % port, "localhost:%d" % port}
+            if self.headers.get("Host", "") not in local: return False
+            if self.command == "POST":
+                o = self.headers.get("Origin")
+                if o is not None and o not in {"http://" + h for h in local}: return False
+                if not (self.headers.get("Content-Type", "").startswith("application/json")): return False
+            return True
         def cors(self):
             o = self.headers.get("Origin", "")
-            if o in ATS_ORIGINS:
+            path = urllib.parse.urlparse(self.path).path
+            # Job-application sites may fetch only your resume and cover-letter PDFs (to attach them), never your CRM data.
+            if o in ATS_ORIGINS and (path.startswith("/files/") or path.startswith("/applications/") or path.startswith("/library/resumes/")):
                 self.send_header("Access-Control-Allow-Origin", o)
                 self.send_header("Access-Control-Allow-Private-Network", "true")
                 self.send_header("Vary", "Origin")
         def do_OPTIONS(self):
+            if self.headers.get("Host", "") not in {"127.0.0.1:%d" % self.server.server_address[1], "localhost:%d" % self.server.server_address[1]}:
+                return self.send(403, "forbidden", "text/plain")
             self.send_response(204); self.cors()
             self.send_header("Access-Control-Allow-Methods", "GET"); self.end_headers()
         def send(self, code, body, ctype="application/json"):
@@ -409,6 +424,7 @@ def cmd_serve(a):
             self.send_response(code); self.send_header("Content-Type", ctype); self.cors()
             self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
         def do_GET(self):
+            if not self.allowed(): return self.send(403, "forbidden", "text/plain")
             path = urllib.parse.unquote(urllib.parse.urlparse(self.path).path)
             if path == "/":
                 return self.send(200, build_dashboard(conn()), "text/html; charset=utf-8")
@@ -440,6 +456,7 @@ def cmd_serve(a):
                 return self.send(200, open(full, "rb").read(), ctype)
             self.send(404, "not found", "text/plain")
         def do_POST(self):
+            if not self.allowed(): return self.send(403, json.dumps({"error": "forbidden"}))
             route = urllib.parse.urlparse(self.path).path
             body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
             if route == "/api/done":
