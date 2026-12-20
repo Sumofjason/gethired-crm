@@ -1,0 +1,4 @@
+{
+ "_note": "Company job boards the feed polls directly (free). Empty on purpose: your AI builds this list with you from your field and location during setup. Each entry: {\"name\": \"Acme\", \"ats\": \"greenhouse|lever|ashby|bamboohr|workday|ultipro\", \"slug\": \"acme\"}.",
+ "companies": []
+}

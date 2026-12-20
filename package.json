@@ -1,0 +1,8 @@
+{
+  "name": "gethired-crm",
+  "private": true,
+  "description": "Cover-letter builder dependency for Gethired",
+  "dependencies": {
+    "docx": "^9.0.0"
+  }
+}

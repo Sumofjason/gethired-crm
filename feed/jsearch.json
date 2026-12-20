@@ -1,0 +1,7 @@
+{
+ "_note": "JSearch (OpenWeb Ninja) settings. Free plan = 200 requests/month; each query is 1 request (about 10 jobs). Leave queries empty to search one query per title in search.json, or add your own: {\"query\": \"account executive\", \"work_from_home\": true, \"location_hint\": \"Ottawa\"}.",
+ "monthly_cap": 180,
+ "date_posted": "3days",
+ "queries": [],
+ "exclude_companies": []
+}

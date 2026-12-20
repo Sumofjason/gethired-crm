@@ -1,0 +1,13 @@
+{
+ "_note": "Your search settings. Blank on purpose: your AI fills these in with you during setup (see playbook/build-your-search.md). Every part of the feed and Recon reads from this file.",
+ "titles": [],
+ "titles_exclude": [],
+ "country": "",
+ "country_name": "",
+ "places": [],
+ "work_setup": [],
+ "commute": "",
+ "travel": "",
+ "exclude_if_posting_mentions": [],
+ "max_age_days": 14
+}

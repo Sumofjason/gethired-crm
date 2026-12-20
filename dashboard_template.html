@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gethired</title>
+<style>
+:root{--bg:#eef1f6;--card:#fff;--ink:#17191e;--mute:#5d6270;--line:#d9dee8;--acc:#2f5bea;--good:#16794a;--warn:#a65300;--bad:#c0281e;--col:#e3e8f0;--tm-bg:#e6edff;--tm-line:#b9c9f5;--tm-item:#fff;--shadow:0 1px 3px rgba(20,30,60,.08)}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1116;--card:#1b2029;--ink:#eef1f6;--mute:#a3abbb;--line:#2c3340;--acc:#8aa8ff;--good:#5fd38d;--warn:#f3a95f;--bad:#ff8b80;--col:#151a22;--tm-bg:#17213a;--tm-line:#2f4377;--tm-item:#1f2940;--shadow:0 1px 3px rgba(0,0,0,.4)}}
+*{box-sizing:border-box}html,body{margin:0;height:100%}body{font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--acc)}.mute{color:var(--mute)}
+/* top bar */
+header{display:flex;gap:14px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--card);flex-wrap:wrap}
+header h1{font-size:19px;margin:0}#stats{color:var(--mute);font-size:13px}
+#q{margin-left:auto;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);width:220px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 12px;cursor:pointer;white-space:nowrap}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.ok{background:var(--good);border-color:var(--good);color:#fff}.btn.no{color:var(--bad);border-color:var(--bad)}
+.btn.sm{padding:3px 9px;font-size:12px}
+/* today strip */
+#today{display:flex;gap:10px;padding:10px 18px;flex-wrap:wrap;align-items:center}
+#today .lbl{font-weight:700;margin-right:4px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer;font-size:13px}
+.chip b{margin-right:4px}.chip.hot{border-color:var(--bad);color:var(--bad)}.chip.ok{color:var(--good)}
+/* board */
+#board{flex:1;display:flex;gap:12px;padding:6px 18px 12px;overflow-x:auto;align-items:flex-start;min-height:0}
+.col{background:var(--col);border-radius:12px;min-width:212px;width:212px;flex:1 0 212px;display:flex;flex-direction:column;max-height:calc(100vh - 170px)}
+.col h2{font-size:13px;margin:0;padding:10px 12px 4px;display:flex;justify-content:space-between}.col h2 .n{color:var(--mute);font-weight:400}
+.col .hint{font-size:11.5px;color:var(--mute);padding:0 12px 6px}
+.col .cards{overflow-y:auto;padding:4px 8px 10px;display:flex;flex-direction:column;gap:8px;min-height:60px}
+.col.over{outline:2px dashed var(--acc);outline-offset:-3px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 10px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.card:hover{border-color:var(--acc)}.card.stale{border-left:4px solid var(--bad)}.card.dragging{opacity:.4}
+.card .co{font-weight:700}.card .ro{font-size:13px;margin-top:1px}.card .meta{font-size:12px;color:var(--mute);margin-top:4px}
+.card .next{font-size:12px;margin-top:6px}.card .next.due{color:var(--bad);font-weight:600}
+.card .why{font-size:12px;margin-top:6px;color:var(--warn)}
+.card .qa{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.fit{font-size:11px;font-weight:700;border-radius:5px;padding:0 6px;margin-left:6px;vertical-align:1px}.fA{color:var(--good);background:color-mix(in srgb,var(--good) 15%,transparent)}.fB{color:var(--acc);background:color-mix(in srgb,var(--acc) 15%,transparent)}.fC{color:var(--warn);background:color-mix(in srgb,var(--warn) 15%,transparent)}
+.empty{font-size:12px;color:var(--mute);text-align:center;padding:14px 4px}
+/* closed / saved tray */
+#tray{display:flex;gap:12px;padding:0 18px 14px}
+.drop{flex:1;border:1px dashed var(--line);border-radius:10px;padding:8px 12px;color:var(--mute);font-size:13px;cursor:pointer;background:var(--card)}
+.drop.over{border-color:var(--acc);color:var(--acc)}
+/* drawer */
+#shade{position:fixed;inset:0;background:rgba(0,0,0,.25);display:none}#shade.on{display:block}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100vw);background:var(--card);border-left:1px solid var(--line);transform:translateX(100%);transition:transform .18s;overflow-y:auto;padding:18px 20px 40px;z-index:5}
+#drawer.on{transform:none}
+#drawer h3{margin:0;font-size:18px}#drawer .x{position:absolute;top:12px;right:14px}
+.fld{margin-top:14px}.fld label{display:block;font-size:12px;color:var(--mute);margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+.fld input,.fld select,.fld textarea{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.fld textarea{min-height:70px}.row2{display:flex;gap:8px}.row2>*{flex:1}
+.stars button{border:0;background:none;font-size:20px;cursor:pointer;color:var(--line);padding:0 2px}.stars button.on{color:#e0a100}
+.box{background:var(--bg);border-radius:8px;padding:8px 10px;font-size:13px}
+.tl{list-style:none;padding:0;margin:0;font-size:13px}.tl li{padding:5px 0;border-bottom:1px solid var(--line)}
+.links a{display:inline-block;margin:0 12px 4px 0}
+/* toast */
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#222;color:#fff;border-radius:10px;padding:10px 16px;display:none;gap:14px;align-items:center;z-index:9}
+#toast.on{display:flex}#toast button{background:none;border:0;color:#9fb6ff;font-weight:700;cursor:pointer}
+.banner{margin:10px 18px 0;padding:10px 14px;border:1px solid var(--warn);border-radius:10px;background:color-mix(in srgb,var(--warn) 12%,transparent)}
+/* recon */
+.tabs{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:3px}
+.tabs button{border:0;background:none;padding:5px 12px;border-radius:7px;cursor:pointer}.tabs button.on{background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.12);font-weight:600}
+#recon{display:none;flex:1;overflow-y:auto;padding:8px 18px 20px}
+#recon .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+#recon .bar select{padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.co-card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
+.co-card:hover{border-color:var(--acc)}
+.co-card .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.tag{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--mute);white-space:nowrap}
+.tag.go{color:var(--good);border-color:var(--good)}.tag.ga{color:var(--acc);border-color:var(--acc)}
+.co-card p{margin:6px 0 0;font-size:13px}.co-card .lbl{font-weight:600;color:var(--mute);font-size:11.5px;text-transform:uppercase;letter-spacing:.03em}
+#apis{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:6px 18px 0;font-size:12px;color:var(--mute)}
+#apis .api{border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--card)}
+#apis .api b{color:inherit}#apis .api.low{border-color:#d9822b;color:#a35a12}#apis .api.out{border-color:#c0392b;color:#c0392b}
+.mrow{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}.mchip{font-size:11px;border-radius:999px;padding:1px 7px;border:1px solid var(--line);color:var(--mute)}
+.mchip.ok{border-color:var(--good);color:var(--good)}.mchip.rep{border-color:var(--acc);color:var(--acc);font-weight:600}.mchip.wait{border-color:var(--warn);color:var(--warn)}
+.fld label.ck{display:flex;gap:8px;align-items:center;justify-content:flex-start;text-transform:none;letter-spacing:0;font-size:14px;font-weight:400;color:inherit;margin:4px 0}
+.fld label.ck input{width:auto;flex:0 0 auto;margin:0}
+.co-stars{color:#e0a100;font-size:13px;margin-left:6px;letter-spacing:1px}.co-stars .off{color:#d6d3cc}
+.col.collapsed{min-width:40px;width:40px;flex:0 0 40px;cursor:pointer}.col.collapsed h2{flex-direction:column;align-items:center;gap:8px;padding:10px 4px;height:100%}
+.col.collapsed .vt{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font-size:12.5px}.col h2[data-coll]{cursor:pointer;user-select:none}.col h2 .cx{color:var(--mute);font-weight:700;margin-left:4px}
+.pane{display:none;flex:1;overflow-y:auto;padding:8px 18px 20px}.pane .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.cn{margin:0 0 6px}.fs>summary{list-style:none;user-select:none}.fs>summary::-webkit-details-marker{display:none}.fs>summary::before{content:'▾';display:inline-block;width:16px;color:var(--mute,#888);transition:transform .15s}.fs:not([open])>summary::before{transform:rotate(-90deg)}.fs3{margin-left:14px}.fs2{margin-top:10px}.cn .btn{margin-left:4px}
+.fh{font-size:14px;margin:14px 0 6px}.ft{width:100%;border-collapse:collapse;background:var(--card);border-radius:10px;overflow:hidden;font-size:13.5px}
+.ft td,.ft th{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}.ft tr:last-child td{border-bottom:0}.ft .acts{white-space:nowrap;text-align:right}.ft .acts .btn{margin-left:4px}
+.ft.sc td:not(:first-child),.ft.sc th:not(:first-child){text-align:right}
+.tm{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap;margin:10px 18px 0;padding:12px 14px;background:var(--tm-bg);border:1px solid var(--tm-line);border-radius:14px}
+.tmh{font-weight:800;align-self:center;margin-right:4px;color:var(--acc);font-size:15px}
+.tmi{flex:1 1 260px;display:flex;gap:10px;align-items:center;text-align:left;background:var(--tm-item);border:1px solid var(--tm-line);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;color:var(--ink);box-shadow:var(--shadow)}
+.tmi b{flex:0 0 24px;height:24px;border-radius:50%;background:var(--acc);color:#fff;text-align:center;line-height:24px;font-size:13px}
+@media (prefers-color-scheme:dark){.tmi b{color:#0e1116}}
+.tmi:hover{border-color:var(--acc);transform:translateY(-1px)}.tmi.done{cursor:default}
+/* ---- colour accents: each pipeline column has its own colour ---- */
+.k-review{--k:#4f7cff}.k-claude{--k:#9b6bff}.k-todo{--k:#f08c2a}.k-applied{--k:#16a3a3}.k-interview{--k:#22a35a}.k-offer{--k:#d4a400}
+.col{border-top:4px solid var(--k,var(--line));box-shadow:var(--shadow)}
+.col h2{font-size:14px;letter-spacing:.1px}.col h2::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--k,var(--mute));margin-right:7px;align-self:center}
+.col:not(.collapsed) h2{justify-content:flex-start;align-items:center}.col:not(.collapsed) h2 .n{margin-left:auto}
+.col.collapsed h2::before{margin:0}
+.col .card{border-left:4px solid var(--k,var(--line));box-shadow:var(--shadow);transition:transform .12s,border-color .12s}
+.col .card:hover{transform:translateY(-1px);border-color:var(--k);border-left-color:var(--k)}
+.card .co{font-size:15px}.card .ro{font-size:13.5px}
+.fit{font-size:11.5px;padding:1px 7px}
+header{box-shadow:var(--shadow)}header h1{color:var(--acc);font-weight:800}
+.tabs button.on{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important}
+@media (prefers-color-scheme:dark){.tabs button.on{color:#0e1116!important}}
+.chip{box-shadow:var(--shadow)}.chip b{color:var(--acc)}
+.btn.ok{color:#fff}@media (prefers-color-scheme:dark){.btn.ok,.btn.pri{color:#0e1116}}
+.ft{box-shadow:var(--shadow)}
+.rec{display:inline-block;margin-top:6px;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;border:1px solid var(--line);color:var(--mute)}
+.rec-recommended{color:var(--good);border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,transparent)}
+.rec-maybe{color:var(--warn);border-color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,transparent)}
+.rec-unlikely{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 60%,transparent)}
+.person{padding:4px 0;border-bottom:1px solid var(--line);font-size:13.5px}.person:last-child{border-bottom:0}.person a{margin-left:6px;font-size:12px;white-space:nowrap}
+#why{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:60;display:none;max-width:760px;width:calc(100% - 40px)}#why.on{display:block}
+.wbox{background:var(--card);border:1px solid var(--acc);border-radius:12px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.35)}.wr{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.wbox .row2{display:flex;gap:6px}.wbox input{flex:1;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.ft.pi td:nth-child(2),.ft.pi th:nth-child(2){text-align:right;width:60px}.ft.pi td:nth-child(3),.ft.pi th:nth-child(3){text-align:left}
+.wbox .row2 button{flex:0 0 auto}.wbox .row2 input{flex:1 1 auto;min-width:0}
+/* modal add */
+#addForm{display:none}#addForm.on{display:block}
+</style></head><body>
+<header>
+ <h1>Gethired</h1><div class="tabs"><button id="tab-pipe" class="on">Pipeline</button><button id="tab-fu">Follow-ups</button><button id="tab-score">Scorecard</button><button id="tab-recon">Recon</button></div><span id="stats"></span>
+ <input id="q" placeholder="Search company or role">
+ <button class="btn pri" id="addBtn">+ Add a job</button>
+</header>
+<div id="apis" title="Usage left on each job-search API"></div>
+<div id="banner"></div>
+<div id="tasks"></div>
+<div id="today"></div>
+<div id="board"></div>
+<div id="tray"></div>
+<div id="recon"></div>
+<div id="fu" class="pane"></div>
+<div id="score" class="pane"></div>
+<div id="shade"></div>
+<aside id="drawer" aria-label="Job details"></aside>
+<div id="toast"><span id="tmsg"></span><button id="tundo">Undo</button></div>
+<div id="why"></div>
+<script>
+let D=/*__DATA__*/null;
+const LIVE=location.protocol.startsWith("http");
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const today=()=>new Date().toLocaleDateString("en-CA");
+const days=d=>d?Math.floor((new Date(today())-new Date(String(d).slice(0,10)))/864e5):null;
+const RESUME_DEFAULT="library/resumes/resume.pdf";
+const lk=(f,l)=>f?`<a href="${encodeURI(f)}" target="_blank">${l}</a>`:"";
+
+// The workflow, left to right. "to" is the status a job gets when dropped in that column.
+const COLS=[
+ {key:"review",title:"Opportunities",st:["To Review"],to:"To Review",hint:"Approve → AI applies. Skip → closed.",stale:3},
+ {key:"claude",title:"Your AI is applying",st:["Approved"],to:"Approved",hint:"Your AI submits these at its next check-in."},
+ {key:"todo",title:"My to-do",st:["Manual"],to:"Manual",hint:"Needs you. Apply, then tap Applied ✓.",stale:3},
+ {key:"applied",title:"Applied",st:["Applied"],to:"Applied",hint:"Waiting to hear. Connect with the hiring team (Follow-ups tab).",stale:14},
+ {key:"interview",title:"Interviewing",st:["Screening","Interviewing","Final Round"],to:"Interviewing",hint:"Log each interview in the job.",stale:7},
+ {key:"offer",title:"Offer",st:["Offer","Accepted"],to:"Offer"},
+];
+const TRAY=[{key:"saved",title:"Saved for later",st:["Target"],to:"Target"},{key:"closed",title:"Closed",st:["Skipped","Rejected","Withdrawn","Ghosted"],to:"Skipped"}];
+let COLL=new Set();try{COLL=new Set(JSON.parse(localStorage.getItem("gh_collapsed")||"[]"))}catch(_){}
+const STAGES=[["To Review","Opportunities"],["Approved","AI is applying"],["Manual","My to-do"],["Applied","Applied"],["Interviewing","Interviewing"],["Offer","Offer"],["Accepted","Accepted the offer"],["Target","Saved for later"],["Skipped","Closed: skipped"],["Rejected","Closed: rejected"],["Ghosted","Closed: no response"],["Withdrawn","Closed: I withdrew"]];
+
+async function api(path,body){if(!LIVE)return;const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});return r.json()}
+async function reload(){if(LIVE){D=await (await fetch("/api/data")).json()}render()}
+
+function lastTouch(a){const acts=D.activities.filter(x=>x.application_id===a.id).map(x=>x.created_at||x.date);return [a.updated_at,...acts].filter(Boolean).sort().pop()}
+function isStale(a,col){if(!col.stale)return false;if(a.next_action_date&&a.next_action_date>=today())return false;const d=days(lastTouch(a));return d!==null&&d>=col.stale}
+function nextLine(a){if(!a.next_action&&!a.next_action_date)return "";const due=a.next_action_date&&a.next_action_date<=today();
+ return `<div class="next ${due?"due":""}">${due?"Due":"Next"}${a.next_action_date?" "+esc(a.next_action_date.slice(5)):""}: ${esc(a.next_action||"follow up")}</div>`}
+function quick(a){
+ if(!LIVE)return "";
+ if(a.status==="To Review")return `<div class="qa"><button class="btn sm ok" data-q="Approved" data-id="${a.id}">Approve</button><button class="btn sm no" data-q="Skipped" data-id="${a.id}">Skip</button></div>`;
+ if(a.status==="Manual")return `<div class="qa"><button class="btn sm ok" data-q="Applied" data-id="${a.id}">Applied ✓</button>${a.posting_url?`<a class="btn sm" href="${esc(a.posting_url)}" target="_blank" data-stop>Open job</a>`:""}</div>`;
+ if(a.status==="Applied")return `<div class="qa"><button class="btn sm" data-q="Interviewing" data-id="${a.id}">Got interview</button><button class="btn sm no" data-q="Rejected" data-id="${a.id}">Rejected</button></div>`;
+ return "";}
+function postedLine(a){
+ if(!["To Review","Approved","Manual","Target"].includes(a.status))return "";
+ if(!a.posted_at)return `<div class="meta">Posted date unknown${a.verified_at?"":" · not verified"}</div>`;
+ const d=days(a.posted_at),old=d>14;
+ return `<div class="meta" style="${old?"color:var(--warn)":""}">Posted ${d===0?"today":d+"d ago"}${old?" (older than 2 weeks)":""}${a.verified_at?` · ✓ still open (${esc(a.verified_at.slice(5))})`:""}</div>`}
+function card(a,col){
+ const meta=[a.comp_posted,a.work_mode||a.location].filter(Boolean).map(esc).join(" · ");
+ const applied=a.status==="Applied"&&a.date_applied?` · ${days(a.date_applied)}d ago`:"";
+ const why=a.status==="Manual"&&a.manual_reason?`<div class="why">${esc(a.manual_reason.split(". ")[0])}.</div>`:"";
+ return `<div class="card ${isStale(a,col)?"stale":""}" draggable="${LIVE}" data-id="${a.id}" title="Click for details${LIVE?" · drag to move":""}">
+ <div class="co">${esc(a.company)}${a.fit?`<span class="fit f${esc(a.fit)}">${esc(a.fit)}</span>`:""}${a.excitement?` <span class="mute" style="font-size:12px">${"★".repeat(+a.excitement)}</span>`:""}</div>
+ <div class="ro">${esc(a.role)}</div>${meta||applied?`<div class="meta">${meta}${applied}</div>`:""}${postedLine(a)}${mailLine(a)}${why}${nextLine(a)}${quick(a)}</div>`}
+function mailLine(a){if(!a.date_applied&&!a.mail_confirmed&&!a.mail_reply)return"";const x=[];
+ if(a.mail_reply==="1")x.push(`<span class="mchip rep">✉ Reply</span>`);
+ if(a.mail_confirmed==="1")x.push(`<span class="mchip ok">✓ Confirmed</span>`);
+ else if(a.date_applied&&a.apply_email==="jobsearch")x.push(`<span class="mchip wait">No confirmation yet</span>`);
+ if(a.date_applied&&a.apply_email==="personal")x.push(`<span class="mchip per" title="Applied before the job-search inbox existed: replies go to your personal email">Personal inbox</span>`);
+ if(a.date_applied&&!a.apply_email)x.push(`<span class="mchip per" title="Set which email you applied with in the job details">Inbox?</span>`);
+ return x.length?`<div class="mrow">${x.join("")}</div>`:""}
+
+function render(){
+ const q=$("#q").value.toLowerCase().trim();
+ const match=a=>!q||(a.company+" "+a.role).toLowerCase().includes(q);
+ const A=D.apps.filter(match);
+ // API usage left, one chip per API
+ $("#apis").innerHTML=(D.api_usage||[]).length?"<span>Search APIs left:</span>"+(D.api_usage||[]).map(u=>{if(u.cap==null)return `<span class="api out">${u.api}: ${u.note||""}</span>`;
+  const pct=u.cap?u.left/u.cap:0;const cls=u.left<=0?"out":pct<0.2?"low":"";
+  return `<span class="api ${cls}" title="${u.note} · last call ${u.last_call||"never"}"><b>${u.api}</b> ${u.left} of ${u.cap} ${u.unit} left ${u.period==="whole trial"?"(trial)":"this month"}</span>`}).join(""):"";
+ // stats (only from real data)
+ const applied=D.apps.filter(a=>a.date_applied);const wk=applied.filter(a=>days(a.date_applied)<=6).length;
+ const reached=D.apps.filter(a=>["Screening","Interviewing","Final Round","Offer","Accepted"].includes(a.status)).length;
+ $("#stats").textContent=applied.length?`${applied.length} applied · ${wk} this week · ${reached} interview${reached===1?"":"s"}${applied.length?` (${Math.round(100*reached/applied.length)}% of applications)`:""}`:"";
+ // today strip
+ const n=s=>D.apps.filter(a=>s.includes(a.status)).length;
+ const due=D.apps.filter(a=>a.next_action_date&&a.next_action_date<=today()&&!["Skipped","Rejected","Withdrawn","Ghosted","Target"].includes(a.status));
+ const staleApplied=D.apps.filter(a=>a.status==="Applied"&&isStale(a,COLS[3]));
+ const items=[[n(["To Review"]),"opportunities","review"],[n(["Manual"]),"to apply yourself","todo"],[due.length,"follow-ups due","due",true],[staleApplied.length,"applied 2+ weeks ago with no update","applied",true]].filter(x=>x[0]);
+ $("#today").innerHTML=`<span class="lbl">Today:</span>`+(items.length?items.map(([c,l,k,hot])=>`<span class="chip ${hot?"hot":""}" data-jump="${k}"><b>${c}</b>${l}</span>`).join(""):`<span class="chip ok">All caught up</span>`);
+ // board
+ $("#board").innerHTML=COLS.map(c=>{const L=A.filter(a=>c.st.includes(a.status)).sort((x,y)=>(x.next_action_date||"9")<(y.next_action_date||"9")?-1:1);
+  if(COLL.has(c.key))return `<div class="col collapsed k-${c.key}" id="col-${c.key}" data-to="${c.to}" title="Click to expand ${c.title}"><h2 data-coll="${c.key}"><span class="n">${L.length}</span><span class="vt">${c.title}</span></h2></div>`;
+  return `<div class="col k-${c.key}" id="col-${c.key}" data-to="${c.to}"><h2 data-coll="${c.key}" title="Click to collapse">${c.title}<span class="n">${L.length} <span class="cx">‹</span></span></h2><div class="hint">${c.hint||""}</div><div class="cards">${L.map(a=>card(a,c)).join("")||'<div class="empty">Nothing here</div>'}</div></div>`}).join("");
+ $("#tray").innerHTML=TRAY.map(t=>{const L=A.filter(a=>t.st.includes(a.status));return `<div class="drop" data-to="${t.to}" data-tray="${t.key}">${t.title} (${L.length}) <span class="mute">${LIVE?"· drop a job here · click to view":"· click to view"}</span></div>`}).join("");
+ if(!LIVE)$("#banner").innerHTML=`<div class="banner">View-only copy. To move jobs and edit, close this and double-click <b>Open CRM.command</b> in the Gethired folder.</div>`;
+ bindDrag();
+ document.querySelectorAll("[data-coll]").forEach(h=>h.onclick=e=>{e.stopPropagation();const k=h.dataset.coll;COLL.has(k)?COLL.delete(k):COLL.add(k);try{localStorage.setItem("gh_collapsed",JSON.stringify([...COLL]))}catch(_){};render()});
+ if(openId)openDrawer(openId,true);
+ renderRecon();renderFU();renderScore();renderTasks();
+}
+
+// ---------- moving jobs, with undo ----------
+let undoState=null,ttimer;
+async function move(id,status){const a=D.apps.find(x=>x.id===id);if(!a||a.status===status)return;const prev=a.status;
+ await api("/api/move",{id,status});undoState={id,prev};toast(`${a.company} → ${(STAGES.find(s=>s[0]===status)||[0,status])[1]}`);await reload();
+ if(["Skipped","Withdrawn"].includes(status)&&!["Applied","Screening","Interviewing","Final Round","Offer"].includes(prev))askWhy(id)}
+// ---------- why did you pass? (feeds the "Why I pass" insights) ----------
+const REASONS=["Not remote / office days","Wrong location","Pay too low","Too junior","Too senior / missing a must-have","Industry or product not for me","Company not for me","Duplicate","Posting closed or fake","Other"];
+function askWhy(id){const a=D.apps.find(x=>x.id===id);if(!a)return;
+ $("#why").innerHTML=`<div class="wbox"><b>Why pass on ${esc(a.company)}?</b> <span class="mute">(helps your AI find better jobs)</span><div class="wr">${REASONS.map(r=>`<button class="btn sm" data-why="${esc(r)}">${esc(r)}</button>`).join("")}</div>
+  <div class="row2"><input id="why-note" placeholder="Optional note, e.g. 'wants 3 days in the office'"><button class="btn sm pri" id="why-save">Save</button><button class="btn sm" id="why-x">Skip this</button></div></div>`;
+ $("#why").classList.add("on");let pick="";
+ $("#why").querySelectorAll("[data-why]").forEach(b=>b.onclick=()=>{pick=b.dataset.why;$("#why").querySelectorAll("[data-why]").forEach(x=>x.classList.toggle("pri",x===b))});
+ $("#why-x").onclick=()=>$("#why").classList.remove("on");
+ $("#why-save").onclick=async()=>{const note=$("#why-note").value.trim();const f={skip_reason:pick||(note?"Other":"")};
+  if(note)f.user_notes=(a.user_notes?a.user_notes+" | ":"")+note;
+  await api("/api/update",{id,fields:f});$("#why").classList.remove("on");await reload();toast("Reason saved")}}
+function toast(m){$("#tmsg").textContent=m;$("#toast").classList.add("on");clearTimeout(ttimer);ttimer=setTimeout(()=>$("#toast").classList.remove("on"),6000)}
+$("#tundo").onclick=async()=>{if(!undoState)return;await api("/api/move",{id:undoState.id,status:undoState.prev});undoState=null;$("#toast").classList.remove("on");await reload()};
+function bindDrag(){if(!LIVE)return;
+ document.querySelectorAll(".card").forEach(c=>{c.ondragstart=e=>{e.dataTransfer.setData("text/plain",c.dataset.id);c.classList.add("dragging")};c.ondragend=()=>c.classList.remove("dragging")});
+ document.querySelectorAll(".col,.drop").forEach(z=>{z.ondragover=e=>{e.preventDefault();z.classList.add("over")};z.ondragleave=()=>z.classList.remove("over");
+  z.ondrop=e=>{e.preventDefault();z.classList.remove("over");move(+e.dataTransfer.getData("text/plain"),z.dataset.to)}})}
+
+// ---------- clicks ----------
+document.addEventListener("click",e=>{
+ if(e.target.closest("[data-stop]"))return;
+ const qb=e.target.closest("[data-q]");if(qb){e.stopPropagation();move(+qb.dataset.id,qb.dataset.q);return}
+ const j=e.target.closest("[data-jump]");if(j){if(j.dataset.jump==="due"){setMode("fu");return}if(COLL.has(j.dataset.jump)){COLL.delete(j.dataset.jump);render()}const el=$("#col-"+j.dataset.jump);if(el){el.scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"});el.classList.add("over");setTimeout(()=>el.classList.remove("over"),1200)}return}
+ const tr=e.target.closest("[data-tray]");if(tr){openTray(tr.dataset.tray);return}
+ const c=e.target.closest(".card,[data-open]");if(c){openDrawer(+(c.dataset.id||c.dataset.open));return}
+ if(e.target.id==="shade"||e.target.closest(".x"))closeDrawer();
+});
+$("#q").oninput=()=>MODE==="recon"?renderRecon():render();
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDrawer()});
+
+// ---------- detail drawer (one level deep) ----------
+let openId=null;
+function closeDrawer(){openId=null;$("#drawer").classList.remove("on");$("#shade").classList.remove("on")}
+function openTray(key){const t=TRAY.find(x=>x.key===key);const L=D.apps.filter(a=>t.st.includes(a.status));openId=null;
+ $("#drawer").innerHTML=`<button class="btn sm x">Close</button><h3>${t.title}</h3><div class="fld">${L.length?L.map(a=>`<div class="box" style="margin-bottom:6px;cursor:pointer" data-open="${a.id}"><b>${esc(a.company)}</b> · ${esc(a.role)} <span class="mute">(${esc((STAGES.find(s=>s[0]===a.status)||[0,a.status])[1])})</span></div>`).join(""):'<div class="mute">Nothing here.</div>'}</div>`;
+ $("#drawer").classList.add("on");$("#shade").classList.add("on")}
+function openDrawer(id,keep){const a=D.apps.find(x=>x.id===id);if(!a){closeDrawer();return}openId=id;
+ const cs=D.contacts.filter(c=>c.application_id===id);const tl=D.activities.filter(x=>x.application_id===id);
+ const ro=LIVE?"":"disabled";
+ const reason=a.status==="Manual"&&a.manual_reason?`<div class="fld"><label>Why it needs you</label><div class="box">${esc(a.manual_reason)}</div></div>`:"";
+ const fit=a.fit_summary||a.flags?`<div class="fld"><label>Fit${a.fit?" "+esc(a.fit):""}</label><div class="box">${esc(a.fit_summary||"")}${a.flags?`<div style="margin-top:6px;color:var(--warn)">Watch for: ${a.flags.split(";").map(x=>esc(x.trim())).filter(Boolean).join(" · ")}</div>`:""}</div></div>`:"";
+ $("#drawer").innerHTML=`<button class="btn sm x">Close</button>
+ <h3>${esc(a.company)}</h3><div style="margin-top:2px">${esc(a.role)}</div><div class="mute" style="margin-top:4px;font-size:13px">${[a.location,a.work_mode,a.comp_posted].filter(Boolean).map(esc).join(" · ")}</div>
+ <div class="fld links">${a.posting_url?`<a href="${esc(a.posting_url)}" target="_blank">Job posting</a>`:""}${lk(a.cover_letter_file,"Cover letter")}${lk(a.resume_file||((D&&D.me&&D.me.resume_file)||RESUME_DEFAULT),"Resume")}${lk(a.posting_file,"Saved posting")}${lk(a.prep_file,"Interview prep")}</div>
+ <div class="fld"><label>Stage</label><select id="d-stage" ${ro}>${STAGES.map(([v,l])=>`<option value="${v}" ${v===a.status||(v==="Interviewing"&&["Screening","Final Round"].includes(a.status))?"selected":""}>${l}</option>`).join("")}</select></div>
+ ${reason}
+ <div class="fld"><label>Emails (job-search inbox)</label><div class="box">
+  <div style="margin-bottom:8px;display:flex;gap:8px;align-items:center"><span style="white-space:nowrap">Applied with:</span><select id="d-inbox" ${ro}><option value="">Not set</option><option value="jobsearch" ${a.apply_email==="jobsearch"?"selected":""}>Job-search email</option><option value="personal" ${a.apply_email==="personal"?"selected":""}>Personal email</option></select></div>
+  <label class="ck"><input type="checkbox" id="d-conf" ${a.mail_confirmed==="1"?"checked":""} ${ro}> Confirmation email received${a.mail_confirmed_at?` <span class="mute">(${esc(a.mail_confirmed_at)})</span>`:""}</label>
+  <label class="ck"><input type="checkbox" id="d-rep" ${a.mail_reply==="1"?"checked":""} ${ro}> Reply from the company${a.mail_reply_at?` <span class="mute">(${esc(a.mail_reply_at)})</span>`:""}</label>
+  ${a.mail_thread?`<div style="margin-top:4px"><a href="${esc(a.mail_thread)}" target="_blank">Open email thread</a></div>`:""}</div></div>
+ <div class="fld"><label>Next step</label><div class="row2"><input id="d-next" placeholder="e.g. Message hiring manager on LinkedIn" value="${esc(a.next_action||"")}" ${ro}><input id="d-date" type="date" style="flex:0 0 150px" value="${esc(a.next_action_date||"")}" ${ro}></div></div>
+ <div class="fld"><label>How excited are you?</label><div class="stars">${[1,2,3,4,5].map(i=>`<button data-star="${i}" class="${(+a.excitement||0)>=i?"on":""}" ${ro}>★</button>`).join("")}</div></div>
+ <div class="fld"><label>Notes</label><textarea id="d-notes" ${ro}>${esc(a.user_notes||"")}</textarea></div>
+ ${LIVE?`<button class="btn pri" id="d-save" style="margin-top:10px">Save</button> <span id="d-ok" class="mute"></span>`:""}
+ ${fit}
+ <div class="fld"><label>People</label>${cs.map(c=>`<div class="box" style="margin-bottom:6px"><b>${esc(c.name)}</b>${c.title?" · "+esc(c.title):""}${c.relationship?` <span class="mute">(${esc(c.relationship)})</span>`:""}${c.linkedin?` · <a href="${esc(c.linkedin)}" target="_blank">LinkedIn</a>`:""}${c.email?` · ${esc(c.email)}`:""}</div>`).join("")||'<div class="mute" style="font-size:13px">No one yet.</div>'}
+ ${LIVE?`<div class="row2" style="margin-top:6px"><input id="c-name" placeholder="Name"><input id="c-title" placeholder="Title / role"></div><div class="row2" style="margin-top:6px"><input id="c-li" placeholder="LinkedIn URL or email"><button class="btn sm" id="c-add" style="flex:0 0 auto">Add person</button></div>`:""}</div>
+ <div class="fld"><label>Interviews & activity</label>
+ ${LIVE?`<div class="row2"><select id="l-type" style="flex:0 0 130px"><option value="interview">Interview</option><option value="screen">Recruiter screen</option><option value="email">Email</option><option value="call">Call</option><option value="outreach">LinkedIn message</option><option value="follow-up">Follow-up</option><option value="note">Note</option></select><input id="l-date" type="date" value="${today()}" style="flex:0 0 150px"></div><div class="row2" style="margin-top:6px"><input id="l-sum" placeholder="What happened / who with"><button class="btn sm" id="l-add" style="flex:0 0 auto">Log it</button></div>`:""}
+ <ul class="tl" style="margin-top:8px">${tl.map(x=>`<li><span class="mute">${esc(x.date)}</span> · <b>${esc(x.type)}</b> ${esc(x.summary||"")}${x.outcome?" → "+esc(x.outcome):""}</li>`).join("")}</ul></div>
+ ${["Skipped","Withdrawn"].includes(a.status)?`<div class="fld"><label>Why you passed</label><select id="d-skip" ${ro}><option value="">Not recorded</option>${REASONS.map(r=>`<option ${a.skip_reason===r?"selected":""}>${esc(r)}</option>`).join("")}</select></div>`:""}
+ ${["Rejected","Offer","Accepted"].includes(a.status)?`<div class="fld"><label>${a.status==="Rejected"?"Rejection reason":"Offer details"}</label><input id="d-extra" value="${esc(a.status==="Rejected"?a.rejection_reason||"":a.offer_details||"")}" ${ro}></div>`:""}`;
+ $("#drawer").classList.add("on");$("#shade").classList.add("on");
+ if(!LIVE)return;
+ let stars=+a.excitement||0;
+ $("#drawer").querySelectorAll("[data-star]").forEach(b=>b.onclick=()=>{stars=+b.dataset.star;$("#drawer").querySelectorAll("[data-star]").forEach(x=>x.classList.toggle("on",+x.dataset.star<=stars))});
+ $("#d-save").onclick=async()=>{const f={next_action:$("#d-next").value,next_action_date:$("#d-date").value,user_notes:$("#d-notes").value,excitement:stars?String(stars):"",apply_email:$("#d-inbox").value,mail_confirmed:$("#d-conf").checked?"1":"",mail_reply:$("#d-rep").checked?"1":""};
+  const ex=$("#d-extra");if(ex)f[a.status==="Rejected"?"rejection_reason":"offer_details"]=ex.value;
+  const sk=$("#d-skip");if(sk)f.skip_reason=sk.value;
+  await api("/api/update",{id,fields:f});const st=$("#d-stage").value;if(st!==a.status&&!(st==="Interviewing"&&["Screening","Final Round"].includes(a.status)))await move(id,st);else await reload();$("#d-ok").textContent="Saved"};
+ $("#c-add").onclick=async()=>{const nm=$("#c-name").value.trim();if(!nm)return;const v=$("#c-li").value.trim();
+  await api("/api/contact",{application_id:id,name:nm,title:$("#c-title").value.trim(),linkedin:v.includes("@")?"":v,email:v.includes("@")?v:"",company:a.company});await reload()};
+ $("#l-add").onclick=async()=>{const s=$("#l-sum").value.trim();if(!s)return;await api("/api/log",{id,type:$("#l-type").value,date:$("#l-date").value,summary:s});await reload()};
+}
+
+// ---------- add a job by hand ----------
+$("#addBtn").onclick=()=>{if(!LIVE){toast("Open the CRM with Open CRM.command to add jobs");return}openId=null;
+ $("#drawer").innerHTML=`<button class="btn sm x">Close</button><h3>Add a job</h3>
+ <div class="fld"><label>Company</label><input id="n-co"></div><div class="fld"><label>Role</label><input id="n-ro"></div>
+ <div class="fld"><label>Job posting link</label><input id="n-url" placeholder="https://"></div>
+ <div class="fld"><label>Location / remote</label><input id="n-loc"></div>
+ <div class="fld"><label>Put it in</label><select id="n-st"><option value="To Review">Opportunities (AI writes a cover letter)</option><option value="Approved">AI is applying</option><option value="Manual">My to-do</option><option value="Applied">Applied (I already applied)</option><option value="Target">Saved for later</option></select></div>
+ <button class="btn pri" id="n-go" style="margin-top:12px">Add</button>`;
+ $("#drawer").classList.add("on");$("#shade").classList.add("on");
+ $("#n-go").onclick=async()=>{const co=$("#n-co").value.trim(),ro=$("#n-ro").value.trim();if(!co||!ro){toast("Company and role are needed");return}
+  const r=await api("/api/add",{company:co,role:ro,posting_url:$("#n-url").value.trim(),location:$("#n-loc").value.trim(),status:$("#n-st").value});closeDrawer();await reload();toast(`Added ${co}`)};
+};
+
+
+
+// ---------- Task master: the top 3 things to do next ----------
+function nextTasks(){const T=[],t=today(),fitRank=a=>({A:0,B:1,C:2}[a.fit]??3),byFit=(x,y)=>fitRank(x)-fitRank(y);
+ const ppl=a=>D.contacts.filter(c=>c.application_id===a.id).map(c=>c.name);
+ const live=D.apps.filter(a=>OPEN_ST.includes(a.status));
+ // 1. interviews and replies come first
+ live.filter(a=>["Screening","Interviewing","Final Round"].includes(a.status)).forEach(a=>T.push({p:a.next_action_date&&a.next_action_date<=t?0:1,txt:`Prepare for ${a.company}: ${a.next_action||"interview in progress"}${a.prep_file?" (prep sheet ready)":""}`,id:a.id}));
+ live.filter(a=>a.mail_reply==="1"&&a.status==="Applied"&&!a.next_action).forEach(a=>T.push({p:1,txt:`${a.company} replied: read it and set your next step`,id:a.id}));
+ live.filter(a=>a.status==="Offer").forEach(a=>T.push({p:0,txt:`Decide on the ${a.company} offer`,id:a.id}));
+ // 2. jobs waiting for you to apply
+ const todo=live.filter(a=>a.status==="Manual").sort(byFit);
+ if(todo.length)T.push({p:2,txt:`Apply to ${todo[0].company} (${todo[0].role})${todo.length>1?` · ${todo.length-1} more in My to-do`:""}`,id:todo[0].id});
+ // 3. follow-ups due, with the people to reach
+ const due=live.filter(a=>a.next_action_date&&a.next_action_date<=t&&!["Screening","Interviewing","Final Round","Offer"].includes(a.status)).sort((x,y)=>x.next_action_date<y.next_action_date?-1:1);
+ if(due.length){const a=due[0],p=ppl(a);T.push({p:3,txt:`Follow up on ${a.company}${p.length?` (connect with ${p.slice(0,2).join(" or ")})`:""}${due.length>1?` · ${due.length-1} more due`:""}`,mode:due.length>1?"fu":null,id:due.length>1?null:a.id})}
+ // 3b. hiring teams found but not connected yet
+ const unc=live.filter(a=>["Applied","Screening","Interviewing","Final Round"].includes(a.status)&&a.team_connected!=="1"&&D.contacts.some(c=>c.application_id===a.id));
+ if(unc.length)T.push({p:3.5,txt:`Connect on LinkedIn with the ${unc[0].company} hiring team${unc.length>1?` · ${unc.length-1} more in Follow-ups`:""}`,mode:"fu"});
+ // 4. new jobs to review, best fit first
+ const rev=live.filter(a=>a.status==="To Review").sort(byFit);
+ if(rev.length)T.push({p:4,txt:`Review ${rev.length} opportunit${rev.length>1?"ies":"y"}: start with ${rev.slice(0,2).map(a=>a.company+(a.fit?" ("+a.fit+")":"")).join(", ")}`,jump:"review"});
+ // 5. Recon
+ const ga=(D.companies||[]).filter(c=>c.status==="General application to send");
+ if(ga.length)T.push({p:5,txt:`Send ${ga.length} general application${ga.length>1?"s":""} from Recon (${ga.slice(0,2).map(c=>c.name).join(", ")}${ga.length>2?"…":""})`,mode:"recon"});
+ if(!(D.companies||[]).some(c=>+c.rating===5)&&(D.companies||[]).length)T.push({p:6,txt:"Rate your top companies 5★ in Recon so your AI can pull their hiring teams",mode:"recon"});
+ // 6. stale applications
+ const old=live.filter(a=>a.status==="Applied"&&days(a.date_applied)>=21&&a.mail_reply!=="1");
+ if(old.length)T.push({p:7,txt:`${old.length} application${old.length>1?"s":""} 3+ weeks old with no reply: move to Closed (no response) or follow up`,jump:"applied"});
+ return T.sort((x,y)=>x.p-y.p).slice(0,3)}
+function renderTasks(){const T=nextTasks();
+ $("#tasks").innerHTML=`<div class="tm"><span class="tmh">Your next 3 moves</span>${T.length?T.map((x,i)=>`<button class="tmi" data-ti="${i}"><b>${i+1}</b> ${esc(x.txt)}</button>`).join(""):`<span class="tmi done">Nothing urgent. Nice work.</span>`}</div>`;
+ $("#tasks").querySelectorAll("[data-ti]").forEach(b=>b.onclick=()=>{const x=T[+b.dataset.ti];if(x.mode){setMode(x.mode);return}if(MODE!=="pipe")setMode("pipe");if(x.id)openDrawer(x.id);else if(x.jump){if(COLL.has(x.jump)){COLL.delete(x.jump);render()}const el=$("#col-"+x.jump);if(el){el.scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"});el.classList.add("over");setTimeout(()=>el.classList.remove("over"),1200)}}})}
+
+// ---------- Follow-ups ----------
+// Two parts: (1) email follow-ups, only for jobs whose confirmation came from an address a person can reply to;
+// (2) the hiring team for every application, with a box the user ticks once he's connected on LinkedIn.
+const OPEN_ST=["To Review","Approved","Manual","Applied","Screening","Interviewing","Final Round","Offer"];
+let NOTES={};
+const SENT_ST=["Applied","Screening","Interviewing","Final Round","Offer"];
+function renderFU(){if(MODE!=="fu")return;const q=$("#q").value.toLowerCase().trim();const hit=a=>!q||(a.company+" "+a.role).toLowerCase().includes(q);
+ const F=D.apps.filter(a=>a.next_action_date&&OPEN_ST.includes(a.status)&&hit(a)).sort((x,y)=>x.next_action_date<y.next_action_date?-1:1);
+ const t=today(),wk=new Date(Date.now()+7*864e5).toLocaleDateString("en-CA");
+ const grp=[["Due now",F.filter(a=>a.next_action_date<=t)],["Next 7 days",F.filter(a=>a.next_action_date>t&&a.next_action_date<=wk)],["Later",F.filter(a=>a.next_action_date>wk)]];
+ const team=a=>D.contacts.filter(c=>c.application_id===a.id);
+ const li=(p,a)=>"https://www.linkedin.com/search/results/people/?keywords="+encodeURIComponent((p.name||"").split(" ")[0]+" "+a.company+" "+(p.title||"").split(/[,(-]/)[0]);
+ const ppl=a=>team(a).map(c=>`<a href="${li(c,a)}" target="_blank" rel="noopener">${esc(c.name)}</a>`+(c.title?` <span class="mute">(${esc(c.title)})</span>`:"")).join(", ");
+ const mailNote=a=>a.mail_confirmed!=="1"?"No confirmation email yet":a.mail_noreply==="1"?"Confirmation from a no-reply address: no email follow-up":a.mail_noreply==="0"?"Confirmation from a real address: email follow-up set":"Confirmation received (sender not checked)";
+ const row=a=>`<tr data-id="${a.id}"><td><b>${esc(a.company)}</b><div class="mute">${esc(a.role)}</div></td><td>${esc(a.next_action||"Follow up")}<div class="mute">${esc(a.next_action_date)}${a.date_applied?` · applied ${days(a.date_applied)}d ago`:""}${a.mail_sender?` · reply to ${esc(a.mail_sender)}`:""}</div></td><td>${ppl(a)||'<span class="mute">No one yet</span>'}</td>
+  <td class="acts">${LIVE?`<button class="btn sm ok" data-fu-done="${a.id}">Done</button><button class="btn sm" data-fu-snooze="${a.id}">+7 days</button>`:""}<button class="btn sm" data-fu-open="${a.id}">Open</button></td></tr>`;
+ const S=D.apps.filter(a=>SENT_ST.includes(a.status)&&hit(a));
+ const rank=a=>a.team_connected==="1"?2:team(a).length?0:1;
+ S.sort((x,y)=>rank(x)-rank(y)||((y.date_applied||"")>(x.date_applied||"")?1:-1));
+ // LinkedIn connection note , kept under LinkedIn's ~200-character note limit
+ const cnote=(c,a)=>{const f=(c.name||"").split(" ")[0];let r=a.role;const mk=(r,end)=>`Hi ${f}, I recently applied for the ${r} role at ${a.company} and would love to put a face to the name.${end?" Looking forward to connecting.":""} – the user`;
+  let t=mk(r,1);if(t.length>200)t=mk(r,0);if(t.length>200){r=r.replace(/\s*[\(\[][^\)\]]*[\)\]]/g,"").replace(/\s+[–-]\s+.*$/,"");t=mk(r,1);if(t.length>200)t=mk(r,0)}return t};
+ NOTES={};
+ const pplN=a=>team(a).map(c=>{NOTES[c.id]=cnote(c,a);return `<div class="cn"><a href="${li(c,a)}" target="_blank" rel="noopener">${esc(c.name)}</a>${c.title?` <span class="mute">(${esc(c.title)})</span>`:""} <button class="btn sm" data-note="${c.id}" title="${esc(NOTES[c.id])}">Copy note</button></div>`}).join("");
+ const trow=a=>`<tr data-id="${a.id}"><td><b>${esc(a.company)}</b><div class="mute">${esc(a.role)}${a.date_applied?` · applied ${days(a.date_applied)}d ago`:""}</div><div class="mute">${mailNote(a)}</div></td><td>${pplN(a)||'<span class="mute">No one found yet</span>'}</td>
+  <td class="acts"><label class="mute" style="cursor:pointer;white-space:nowrap"><input type="checkbox" data-team="${a.id}" ${a.team_connected==="1"?"checked":""} ${LIVE?"":"disabled"}> Connected on LinkedIn</label>${a.team_connected_at?`<div class="mute">${esc(a.team_connected_at)}</div>`:""}</td></tr>`;
+ const toDo=S.filter(a=>a.team_connected!=="1"&&team(a).length).length;
+ const open=S.filter(a=>a.team_connected!=="1"),done=S.filter(a=>a.team_connected==="1");
+ // every header is collapsible; which ones are closed is remembered in this browser (gh_fu_closed)
+ let FUC;try{FUC=new Set(JSON.parse(localStorage.getItem("gh_fu_closed")||"[]"))}catch(_){FUC=new Set()}
+ const sec=(k,lvl,title,body,dflt)=>{const isOpen=FUC.has(k)?false:(FUC.has("+"+k)?true:dflt!==false);
+  return `<details class="fs fs${lvl}" data-fs="${k}" ${isOpen?"open":""}><summary class="fh" style="${lvl===2?"font-size:16px;":""}cursor:pointer">${title}</summary><div class="fsb">${body}</div></details>`};
+ const tbl=(L,f,empty)=>L.length?`<table class="ft">${L.map(f).join("")}</table>`:`<div class="mute" style="margin:0 0 14px">${empty}</div>`;
+ $("#fu").innerHTML=`<div class="bar"><b>Follow-ups</b><span class="mute">· Email follow-ups are set only when the confirmation came from an address a person can reply to. Hiring teams are added when a job moves to Applied. Click any heading to collapse it.</span></div>`+
+  sec("email",2,`Email follow-ups <span class="mute">(${F.length})</span>`,grp.map(([h,L])=>sec("email-"+h,3,`${h} <span class="mute">(${L.length})</span>`,tbl(L,row,"Nothing here."))).join(""))+
+  sec("teams",2,`Hiring teams <span class="mute">(${toDo} to connect with)</span>`,
+   sec("teams-open",3,`To connect with <span class="mute">(${open.length})</span>`,tbl(open,trow,"Nothing left to connect with."))+
+   (done.length?sec("teams-done",3,`Connected <span class="mute">(${done.length})</span>`,tbl(done,trow,""),false):""));
+ $("#fu").querySelectorAll("details[data-fs]").forEach(d=>d.addEventListener("toggle",()=>{const k=d.dataset.fs;FUC.delete(k);FUC.delete("+"+k);FUC.add(d.open?"+"+k:k);try{localStorage.setItem("gh_fu_closed",JSON.stringify([...FUC]))}catch(_){}}));
+ $("#fu").querySelectorAll("[data-fu-open]").forEach(b=>b.onclick=()=>openDrawer(+b.dataset.fuOpen));
+ $("#fu").querySelectorAll("[data-fu-done]").forEach(b=>b.onclick=async()=>{await api("/api/update",{id:+b.dataset.fuDone,fields:{next_action:"",next_action_date:""}});await reload();toast("Follow-up cleared")});
+ $("#fu").querySelectorAll("[data-fu-snooze]").forEach(b=>b.onclick=async()=>{const a=D.apps.find(x=>x.id===+b.dataset.fuSnooze);const base=a.next_action_date>today()?a.next_action_date:today();const d=new Date(base+"T12:00");d.setDate(d.getDate()+7);
+  await api("/api/update",{id:a.id,fields:{next_action:a.next_action||"Follow up",next_action_date:d.toLocaleDateString("en-CA")}});await reload();toast("Pushed out 7 days")});
+ $("#fu").querySelectorAll("[data-note]").forEach(b=>b.onclick=async()=>{const t=NOTES[b.dataset.note];
+  try{await navigator.clipboard.writeText(t)}catch(e){const x=document.createElement("textarea");x.value=t;document.body.appendChild(x);x.select();document.execCommand("copy");x.remove()}
+  toast("Note copied: paste it in LinkedIn's \"Add a note\"")});
+ $("#fu").querySelectorAll("[data-team]").forEach(b=>b.onchange=async()=>{await api("/api/update",{id:+b.dataset.team,fields:{team_connected:b.checked?"1":""}});await reload();toast(b.checked?"Marked connected":"Unmarked")});}
+
+
+function passInsights(){const S=D.apps.filter(a=>["Skipped","Withdrawn"].includes(a.status)&&(a.skip_reason||a.user_notes));
+ const R=D.apps.filter(a=>a.status==="Rejected");
+ const cnt={};S.forEach(a=>{const k=a.skip_reason||"Note only";cnt[k]=(cnt[k]||0)+1});
+ const rows=Object.entries(cnt).sort((x,y)=>y[1]-x[1]).map(([k,n])=>`<tr><td><b>${esc(k)}</b></td><td>${n}</td><td class="mute">${S.filter(a=>(a.skip_reason||"Note only")===k).slice(0,4).map(a=>esc(a.company)+(a.user_notes?` – “${esc(a.user_notes.slice(0,60))}”`:"")).join("<br>")}</td></tr>`).join("");
+ return `<h3 class="fh">Why you pass <span class="mute">(${S.length} jobs with a reason or note · your AI reads these to tune the search)</span></h3>`+
+  (rows?`<table class="ft sc pi"><tr><th>Reason</th><th>Jobs</th><th>Examples and your notes</th></tr>${rows}</table>`:'<div class="mute">No reasons recorded yet. When you skip a job, pick a reason.</div>')+
+  (R.length?`<h3 class="fh">Rejections <span class="mute">(${R.length})</span></h3><table class="ft"><tr>${""}</tr>${R.map(a=>`<tr><td><b>${esc(a.company)}</b> <span class="mute">${esc(a.role)}</span></td><td class="mute">${esc(a.rejection_reason||a.user_notes||"no reason given")}</td></tr>`).join("")}</table>`:"")}
+// ---------- Scorecard ----------
+function renderScore(){if(MODE!=="score")return;const A=D.apps.filter(a=>a.date_applied);
+ const reached=a=>["Screening","Interviewing","Final Round","Offer","Accepted"].includes(a.status);
+ const pct=(n,d)=>d?Math.round(100*n/d)+"%":"–";
+ const stats=L=>{const r=L.filter(a=>a.mail_reply==="1"||reached(a)||a.status==="Rejected").length,i=L.filter(reached).length,c=L.filter(a=>a.mail_confirmed==="1").length;
+  return `<td>${L.length}</td><td>${c} <span class="mute">${pct(c,L.length)}</span></td><td>${r} <span class="mute">${pct(r,L.length)}</span></td><td>${i} <span class="mute">${pct(i,L.length)}</span></td><td>${L.filter(a=>a.status==="Rejected").length}</td>`};
+ const by=(f,lab)=>{const g={};A.forEach(a=>{const k=f(a)||"Unknown";(g[k]=g[k]||[]).push(a)});return `<h3 class="fh">${lab}</h3><table class="ft sc"><tr><th></th><th>Applied</th><th>Confirmed</th><th>Heard back</th><th>Interviews</th><th>Rejected</th></tr>${Object.entries(g).sort((x,y)=>y[1].length-x[1].length).map(([k,L])=>`<tr><td><b>${esc(k)}</b></td>${stats(L)}</tr>`).join("")}</table>`};
+ const wkOf=d=>{const x=new Date(d.slice(0,10)+"T12:00");x.setDate(x.getDate()-((x.getDay()+6)%7));return "Week of "+x.toLocaleDateString("en-CA")};
+ const src=a=>{const s=(a.source||a.ats||"").toLowerCase();return s.includes("theirstack")?"TheirStack":s.includes("jsearch")?"JSearch":s.includes("fantastic")?"Fantastic.jobs":s.includes("added by you")||s.includes("manual")?"You found it":s?"Company job boards":"Unknown"};
+ $("#score").innerHTML=`<div class="bar"><b>Scorecard</b><span class="mute">· "Heard back" = a reply, an interview or a rejection. Replies to your personal email only count once you tick the box in the job.</span></div>
+  <table class="ft sc"><tr><th></th><th>Applied</th><th>Confirmed</th><th>Heard back</th><th>Interviews</th><th>Rejected</th></tr><tr><td><b>All time</b></td>${stats(A)}</tr><tr><td><b>Last 7 days</b></td>${stats(A.filter(a=>days(a.date_applied)<=6))}</tr></table>`+
+  passInsights()+by(a=>wkOf(a.date_applied),"By week")+by(a=>a.fit?("Fit "+a.fit):"No grade","By fit grade")+by(src,"By where the job came from")}
+
+// ---------- Recon: companies to watch ----------
+let MODE="pipe";
+const CSTAT=["Watching","General application to send","General application sent","Careers page to find","Not interested"];
+function setMode(m){MODE=m;["pipe","recon","fu","score"].forEach(k=>$("#tab-"+k).classList.toggle("on",m===k));
+ ["#today","#board","#tray"].forEach(x=>$(x).style.display=m==="pipe"?"":"none");$("#recon").style.display=m==="recon"?"block":"none";
+ $("#fu").style.display=m==="fu"?"block":"none";$("#score").style.display=m==="score"?"block":"none";
+ $("#q").placeholder=m==="recon"?"Search companies":"Search company or role";closeDrawer();renderRecon();renderFU();renderScore()}
+$("#tab-pipe").onclick=()=>setMode("pipe");$("#tab-recon").onclick=()=>setMode("recon");$("#tab-fu").onclick=()=>setMode("fu");$("#tab-score").onclick=()=>setMode("score");
+let RF={cat:"",st:"",open:false};
+function renderRecon(){if(MODE!=="recon")return;const C=D.companies||[];const q=$("#q").value.toLowerCase().trim();
+ const cats=[...new Set(C.map(c=>c.category).filter(Boolean))];
+ const L=C.filter(c=>(!q||(c.name+" "+(c.strengths||"")+" "+(c.roles||"")).toLowerCase().includes(q))&&(!RF.cat||c.category===RF.cat)&&(!RF.st||c.status===RF.st)&&(!RF.open||+c.open_roles>0)&&(!RF.rate||(RF.rate==="none"?!(+c.rating):+c.rating>=+RF.rate))&&(!RF.rec||c.claude_rec===RF.rec));
+ const recRank={"Recommended":0,"Maybe":1,"Can't tell":2,"Unlikely":3};
+ if(RF.sort==="rating")L.sort((a,b)=>(+b.rating||0)-(+a.rating||0));
+ if(RF.sort==="rec")L.sort((a,b)=>(recRank[a.claude_rec]??2)-(recRank[b.claude_rec]??2)||(+b.open_roles||0)-(+a.open_roles||0));
+ const gen=C.filter(c=>c.status==="General application to send").length,open=C.filter(c=>+c.open_roles>0).length;
+ $("#recon").innerHTML=`<div class="bar"><b>${C.length} companies</b><span class="mute">· ${open} with roles that fit you open now · ${C.filter(c=>c.claude_rec==="Recommended").length} recommended by AI · ${gen} general applications to send</span>
+ <select id="rf-cat"><option value="">All types</option>${cats.map(x=>`<option ${x===RF.cat?"selected":""}>${esc(x)}</option>`).join("")}</select>
+ <select id="rf-st"><option value="">All statuses</option>${CSTAT.map(x=>`<option ${x===RF.st?"selected":""}>${esc(x)}</option>`).join("")}</select>
+ <label class="mute"><input type="checkbox" id="rf-open" ${RF.open?"checked":""}> Has roles open now</label>
+ <select id="rf-rec"><option value="">AI pick: all</option>${["Recommended","Maybe","Unlikely","Can't tell"].map(x=>`<option ${RF.rec===x?"selected":""}>${x}</option>`).join("")}</select>
+ <select id="rf-rate"><option value="">Any rating</option>${[5,4,3,2,1].map(n=>`<option value="${n}" ${+RF.rate===n?"selected":""}>${n}★ and up</option>`).join("")}<option value="none" ${RF.rate==="none"?"selected":""}>Not rated yet</option></select>
+ <select id="rf-sort"><option value="">Default order</option><option value="rating" ${RF.sort==="rating"?"selected":""}>Highest rated first</option><option value="rec" ${RF.sort==="rec"?"selected":""}>AI pick first</option></select></div>
+ <div class="grid">${L.map(c=>`<div class="co-card" data-co="${c.id}"><div class="top"><b>${esc(c.name)}${+c.rating?` <span class="co-stars" title="Your rating: ${+c.rating} of 5">${"★".repeat(+c.rating)}<span class="off">${"★".repeat(5-+c.rating)}</span></span>`:""}</b><span class="tag ${c.status==="General application to send"?"ga":+c.open_roles?"go":""}">${+c.open_roles?c.open_roles+" open":esc(c.status)}</span></div>
+ <div class="mute" style="font-size:12px;margin-top:2px">${esc(c.category||"")}${c.status&&+c.open_roles?" · "+esc(c.status):""}</div>
+ ${(D.contacts||[]).some(p=>(p.company||"").toLowerCase()===c.name.toLowerCase()&&!p.application_id)?`<span class="rec" title="Hiring team names saved">👥 ${(D.contacts||[]).filter(p=>(p.company||"").toLowerCase()===c.name.toLowerCase()&&!p.application_id).length}</span> `:""}${c.claude_rec?`<div class="rec rec-${(c.claude_rec||"").replace(/[^a-z]/gi,"").toLowerCase()}" title="${esc(c.claude_why||"")}">AI: ${esc(c.claude_rec)}${c.remote_share?` · ${esc(c.remote_share)}% remote`:""}</div>`:""}
+ ${c.strengths?`<p><span class="lbl">Strengths</span><br>${esc(c.strengths)}</p>`:""}${c.fit?`<p><span class="lbl">Why you fit</span><br>${esc(c.fit)}</p>`:""}</div>`).join("")||'<div class="empty">No companies match.</div>'}</div>`;
+ $("#rf-cat").onchange=e=>{RF.cat=e.target.value;renderRecon()};$("#rf-st").onchange=e=>{RF.st=e.target.value;renderRecon()};$("#rf-open").onchange=e=>{RF.open=e.target.checked;renderRecon()};$("#rf-rate").onchange=e=>{RF.rate=e.target.value;renderRecon()};$("#rf-rec").onchange=e=>{RF.rec=e.target.value;renderRecon()};$("#rf-sort").onchange=e=>{RF.sort=e.target.value;renderRecon()};
+ document.querySelectorAll("[data-co]").forEach(el=>el.onclick=()=>openCompany(+el.dataset.co))}
+function openCompany(id){const c=(D.companies||[]).find(x=>x.id===id);if(!c)return;openId=null;const ro=LIVE?"":"disabled";
+ const roles=(c.roles||"").split("; ").filter(Boolean);
+ $("#drawer").innerHTML=`<button class="btn sm x">Close</button><h3>${esc(c.name)}</h3><div class="mute" style="margin-top:2px">${esc(c.category||"")}${c.source?" · "+esc(c.source):""}</div>
+ <div class="fld links">${c.careers_url?`<a href="${esc(c.careers_url)}" target="_blank">Careers page</a>`:'<span class="mute">Careers page not found yet</span>'}${c.gen_url?`<a href="${esc(c.gen_url)}" target="_blank">General application: ${esc(c.gen_title)}</a>`:""}</div>
+ ${c.claude_rec?`<div class="fld"><label>AI pick</label><div class="box"><span class="rec rec-${(c.claude_rec||"").replace(/[^a-z]/gi,"").toLowerCase()}">${esc(c.claude_rec)}</span> ${esc(c.claude_why||"")}${c.remote_share?`<div class="mute" style="margin-top:4px;font-size:12.5px">${esc(c.remote_share)}% of its postings in your area mention remote work.</div>`:""}</div></div>`:""}
+ <div class="fld"><label>Your rating</label><div class="stars">${[1,2,3,4,5].map(i=>`<button data-star="${i}" class="${(+c.rating||0)>=i?"on":""}" ${ro} title="${i} of 5 (click again to clear)">★</button>`).join("")}</div></div>
+ <div class="fld"><label>Status</label><select id="co-st" ${ro}>${CSTAT.map(x=>`<option ${x===c.status?"selected":""}>${x}</option>`).join("")}</select></div>
+ ${c.strengths?`<div class="fld"><label>Strengths</label><div class="box">${esc(c.strengths)}</div></div>`:""}
+ ${c.fit?`<div class="fld"><label>Why you fit</label><div class="box">${esc(c.fit)}</div></div>`:""}
+ ${c.culture?`<div class="fld"><label>Culture notes (their words)</label><div class="box">${esc(c.culture)}</div></div>`:""}
+ ${(()=>{const T=(D.contacts||[]).filter(p=>(p.company||"").toLowerCase()===c.name.toLowerCase()&&!p.application_id);if(!T.length)return "";
+  const li=p=>"https://www.linkedin.com/search/results/people/?keywords="+encodeURIComponent((p.name||"").split(" ")[0]+" "+c.name+" "+(p.title||"").split(/[,(-]/)[0]);
+  const grp=(r,h)=>{const L=T.filter(p=>p.relationship===r);return L.length?`<div class="mute" style="font-size:12px;margin:6px 0 2px">${h}</div>`+L.map(p=>`<div class="person"><b>${esc(p.name)}</b> <span class="mute">${esc(p.title||"")}</span> <a href="${li(p)}" target="_blank">Find on LinkedIn</a></div>`).join(""):""};
+  return `<div class="fld"><label>Hiring team (${T.length}) <span class="mute" style="text-transform:none;font-weight:400">from Apollo · last names shortened</span></label><div class="box">${grp("hiring manager","Sales leaders who'd hire you")}${grp("recruiter","Recruiters / talent")}</div></div>`})()}
+ <div class="fld"><label>Open roles that fit you (${roles.length}) <span class="mute" style="text-transform:none;font-weight:400">matching your search titles, area and work setup</span></label>${roles.length?`<ul class="tl">${roles.map(r=>`<li>${esc(r)}</li>`).join("")}</ul>`:'<div class="mute" style="font-size:13px">None right now.</div>'}</div>
+ <div class="fld"><label>Checked</label><div class="mute" style="font-size:13px">${esc(c.check_method||"")}${c.last_checked?" · last "+esc(c.last_checked):""}</div></div>
+ <div class="fld"><label>Notes</label><textarea id="co-notes" ${ro}>${esc(c.user_notes||"")}</textarea></div>
+ ${LIVE?`<button class="btn pri" id="co-save" style="margin-top:10px">Save</button> <span id="co-ok" class="mute"></span>`:""}`;
+ $("#drawer").classList.add("on");$("#shade").classList.add("on");
+ if(!LIVE)return;
+ let rate=+c.rating||0;const paint=()=>$("#drawer").querySelectorAll("[data-star]").forEach(x=>x.classList.toggle("on",+x.dataset.star<=rate));
+ $("#drawer").querySelectorAll("[data-star]").forEach(b=>b.onclick=async()=>{rate=(+b.dataset.star===rate)?0:+b.dataset.star;paint();await api("/api/company",{id,rating:rate?String(rate):""});await reload();$("#co-ok").textContent="Rating saved"});
+ $("#co-save").onclick=async()=>{await api("/api/company",{id,status:$("#co-st").value,notes:$("#co-notes").value,rating:rate?String(rate):""});await reload();$("#co-ok").textContent="Saved";openCompany(id)}}
+reload();
+</script></body></html>

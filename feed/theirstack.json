@@ -1,0 +1,6 @@
+{
+ "_note": "TheirStack settings: caps only. Titles, country and excluded phrases come from search.json. Free plan = 350 credits/month, 1 credit per job returned.",
+ "daily_cap": 11,
+ "monthly_cap": 340,
+ "exclude_companies": []
+}

@@ -1,0 +1,9 @@
+{
+ "_note": "Fantastic.jobs settings: caps and plan dates only. Titles, location and remote-only come from search.json. Each job returned costs 1 credit; set trial_ends and the caps to your plan.",
+ "trial_ends": "2099-12-31",
+ "per_run_limit": 35,
+ "total_job_cap": 480,
+ "total_request_cap": 90,
+ "exclude_companies": [],
+ "time_frame": "24h"
+}

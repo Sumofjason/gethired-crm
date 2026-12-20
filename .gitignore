@@ -1,0 +1,25 @@
+# your data never leaves your computer
+config.json
+gethired.db
+gethired.backup.db
+*.db-journal
+dashboard.html
+review.html
+applications/
+exports/
+archive/
+library/resumes/*
+library/cover-letters/*
+!library/**/.gitkeep
+feed/*.key
+feed/*_usage.json
+feed/api_log.json
+feed/seen.json
+feed/mail_seen.json
+feed/cand*.json
+feed/import*.json
+feed/kept.json
+feed/recon/
+__pycache__/
+.DS_Store
+node_modules/
