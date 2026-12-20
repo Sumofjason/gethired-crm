@@ -18,9 +18,10 @@ _(empty until the user and the AI agree on it)_
    - A **must-have** the user lacks, which an interviewer will spot: one honest sentence plus how they'd close it.
    - A **nice-to-have** they lack: leave it out.
 6. **Draft** to the structure below.
-7. **Run the QA checklist.** Fix anything that fails.
-8. **Build:** letters JSON → `node tools/build_cover_letters.js letters.json OUT` → LibreOffice PDF → check one page. **Save and attach as PDF:** build the letter (matching the resume's header), export it to **PDF**, and save `CoverLetter_<company>.pdf` in the application's CRM folder. **PDF only. Don't leave a .docx or any other copy in the folder.** For edits, rebuild from the source in the working session. Point `cover_letter_file` at the **PDF** and set `cover_letter_version` with `crm.py`. The user sends the PDF directly, so check it renders cleanly on one page.
-9. **Tell the user** anything in the posting they should know for their own follow-up and outreach (hybrid or office days, travel, "contact the hiring manager" instructions, closing dates). Outreach and follow-ups are theirs. The AI doesn't do them.
+7. **Fact-check pass (separate from writing).** Re-read the finished letter as a reviewer, not the writer. For every sentence that claims something about the user, find the line in their resume or `my-facts.md` that supports it. Delete or rewrite anything you can't trace, including numbers, tools, titles, industries and "years of experience". Then check every requirement you quoted is really in the posting. Only then run the QA checklist.
+8. **Run the QA checklist.** Fix anything that fails.
+9. **Build:** letters JSON → `node tools/build_cover_letters.js letters.json OUT` → LibreOffice PDF → check one page. **Save and attach as PDF:** build the letter (matching the resume's header), export it to **PDF**, and save `CoverLetter_<company>.pdf` in the application's CRM folder. **PDF only. Don't leave a .docx or any other copy in the folder.** For edits, rebuild from the source in the working session. Point `cover_letter_file` at the **PDF** and set `cover_letter_version` with `crm.py`. The user sends the PDF directly, so check it renders cleanly on one page.
+10. **Tell the user** anything in the posting they should know for their own follow-up and outreach (hybrid or office days, travel, "contact the hiring manager" instructions, closing dates). Outreach and follow-ups are theirs. The AI doesn't do them.
 
 ## Content
 - Build each letter from the user's resume, my-facts.md and the job posting only. No customer names, client stories or deal anecdotes.

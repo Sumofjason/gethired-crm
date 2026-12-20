@@ -11,6 +11,7 @@ This folder is the AI's operating manual for running the user's job search from 
 | The daily run: inbox, new jobs, cover letters, hiring teams | `daily-run.md` |
 | Writing or revising a cover letter | `cover-letter-rules.md` |
 | Filling application forms the user approved | `apply-run.md` |
+| Any application-form or screening question | `answer-bank.md` (reuse approved answers; add new ones once the user approves) |
 
 ## Standing rules
 - Polite and direct. No fluff, no invented scenarios, no inflated numbers.

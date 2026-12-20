@@ -19,6 +19,10 @@ Runs when the user says "find more jobs", "check email", "check the CRM", or on 
 - Names only: never enrich (that spends credits), never message anyone. The user connects on LinkedIn using the **Copy note** button.
 - Large companies may return no one useful; say so instead of padding.
 
+## 2b. Follow-ups and interview prep
+- **Email follow-ups due:** for each job whose email follow-up is due today or earlier and whose confirmation came from an address a person can reply to, draft a short, polite follow-up (role, date applied, one line of interest, offer to share more). Save it as a draft in the job-search inbox if the email connector allows drafts, otherwise show it in the summary. Never send it; the user reviews and sends.
+- **Interview prep:** when a job reaches Screening, Interviewing or Final Round and has no prep sheet, write a one-page `InterviewPrep_<company>.pdf` in its folder and set it with `python3 crm.py set <id> prep_file=<path>`. Include: what the company sells and to whom (from the posting and its website); the 6–8 questions they're most likely to ask; for each, which resume facts and `my-facts.md` stories answer it; 4–5 good questions to ask them; and the logistics from the invite email (who, when, format). Tell the user it's there.
+
 ## 3. Find jobs
 - If the feed says the search settings are blank, build the search first (`build-your-search.md`).
 - `python3 feed/jobfeed.py` (or one source with `--only boards|theirstack|jsearch|fantastic`). It uses the titles, places and work setup in `feed/search.json`, polls `feed/companies.json`, calls each API up to its cap, drops jobs already in the CRM or in `feed/seen.json`, and writes `feed/candidates.json` with full posting text.

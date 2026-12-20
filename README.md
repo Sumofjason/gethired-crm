@@ -81,7 +81,9 @@ Things to say to your AI:
 - **"Find more jobs"**: runs the feed, judges each job against your profile, adds the keepers to **Opportunities** with a fit grade (A/B/C) and a cover letter attached.
 - **"Check email and update the CRM"**: logs confirmations and replies, and adds jobs you applied to on your own.
 - **"Find the hiring team for <company>"**: adds names to the job's Follow-ups row, each with a **Copy note** button for your LinkedIn connection request.
-- **"Write a cover letter for <link>"**
+- **"Write a cover letter for <link>"**: drafted in your style, then fact-checked against your resume and facts before it's saved.
+- **"Help me answer this question: <question>"**: starts from your saved answers in `playbook/answer-bank.md` and tailors them to the job.
+- **"Prep me for my interview with <company>"**: a one-page prep sheet on the job (it also happens automatically when a job moves to interviewing).
 - **"Find new companies to watch"**: adds companies in your field and area to **Recon**, with their job boards, so future searches cover them.
 
 **A note on the "AI is applying" column:** in practice, most job sites need you to apply yourself. They ask you to create an account, solve a CAPTCHA, or answer questions only you can answer, and your AI stops at all of those. Where it does help is when a posting lists a real hiring manager's or recruiter's email: your AI can draft the application email with your resume and cover letter attached, for you to review and send. Expect most approved jobs to land in **My to-do** with the cover letter ready, and collapse the column if you don't use it.
@@ -97,6 +99,7 @@ Things to say to your AI:
 | `feed/jobfeed.py` | Job feed: company boards (Greenhouse, Lever, Ashby, BambooHR, Workday, UltiPro) plus TheirStack, JSearch and Fantastic.jobs, each with its own usage cap |
 | `feed/recon_refresh.py`, `feed/recon_detect.py` | Recon: watch companies and count roles that fit you |
 | `tools/build_cover_letters.js` | Builds one-page cover letters with your header |
+| `AGENTS.md` | Tells any AI assistant that opens the folder to read the playbook |
 | `playbook/` | Your AI's operating manual: daily run, cover-letter rules, applying, your profile and facts |
 
 ## Commands

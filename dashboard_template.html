@@ -416,7 +416,21 @@ function renderScore(){if(MODE!=="score")return;const A=D.apps.filter(a=>a.date_
  const src=a=>{const s=(a.source||a.ats||"").toLowerCase();return s.includes("theirstack")?"TheirStack":s.includes("jsearch")?"JSearch":s.includes("fantastic")?"Fantastic.jobs":s.includes("added by you")||s.includes("manual")?"You found it":s?"Company job boards":"Unknown"};
  $("#score").innerHTML=`<div class="bar"><b>Scorecard</b><span class="mute">· "Heard back" = a reply, an interview or a rejection. Replies to your personal email only count once you tick the box in the job.</span></div>
   <table class="ft sc"><tr><th></th><th>Applied</th><th>Confirmed</th><th>Heard back</th><th>Interviews</th><th>Rejected</th></tr><tr><td><b>All time</b></td>${stats(A)}</tr><tr><td><b>Last 7 days</b></td>${stats(A.filter(a=>days(a.date_applied)<=6))}</tr></table>`+
-  passInsights()+by(a=>wkOf(a.date_applied),"By week")+by(a=>a.fit?("Fit "+a.fit):"No grade","By fit grade")+by(src,"By where the job came from")}
+  passInsights()+by(a=>wkOf(a.date_applied),"By week")+by(a=>a.fit?("Fit "+a.fit):"No grade","By fit grade")+gradeCheck()+by(src,"By where the job came from")}
+// Is the A/B/C fit grade predicting results? Compares how often each grade hears back and gets interviews.
+function gradeCheck(){const A=D.apps.filter(a=>a.date_applied);
+ const reached=a=>["Screening","Interviewing","Final Round","Offer","Accepted"].includes(a.status);
+ const heard=a=>a.mail_reply==="1"||reached(a)||a.status==="Rejected";
+ const g={};["A","B","C"].forEach(k=>{const L=A.filter(a=>a.fit===k);g[k]={n:L.length,h:L.filter(heard).length,i:L.filter(reached).length}});
+ const r=k=>g[k].n?g[k].i/g[k].n:null, h=k=>g[k].n?g[k].h/g[k].n:null, P=x=>Math.round(100*x)+"%";
+ let msg;
+ if(g.A.n<5||(g.B.n+g.C.n)<5) msg="Not enough applications yet to tell whether the fit grades predict results (needs about 5 graded A and 5 graded B or C).";
+ else if(r("A")>Math.max(r("B")||0,r("C")||0)) msg=`The grades are working: A-grade jobs reach an interview ${P(r("A"))} of the time, against ${P(Math.max(r("B")||0,r("C")||0))} at most for B or C. Keep prioritizing A's.`;
+ else if(h("A")>Math.max(h("B")||0,h("C")||0)) msg=`Partly working: A-grade jobs hear back more often (${P(h("A"))}), but don't reach interviews more often yet. Worth asking your AI to review what the A's had in common.`;
+ else msg=`The grades aren't predicting results yet: B or C jobs are doing as well as A's. Ask your AI to review the applications that got replies and adjust how it grades fit.`;
+ const R={};A.filter(a=>a.status==="Rejected"&&a.rejection_reason).forEach(a=>{const k=a.rejection_reason.trim().toLowerCase();R[k]=(R[k]||0)+1});
+ const top=Object.entries(R).filter(([k,n])=>n>1).sort((x,y)=>y[1]-x[1]).slice(0,3);
+ return `<div class="mute" style="margin:6px 0 14px"><b>Is the fit grade working?</b> ${msg}${top.length?` Most common rejection reasons: ${top.map(([k,n])=>esc(k)+" ("+n+")").join(", ")}.`:""}</div>`}
 
 // ---------- Recon: companies to watch ----------
 let MODE="pipe";

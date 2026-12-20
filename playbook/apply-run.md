@@ -6,6 +6,7 @@ Most application sites can't be completed by the AI: they need an account, a CAP
 Only for jobs the user moved to **Approved** ("AI is applying" column), and only if the user has said the AI may fill application forms.
 
 - Check the posting is still live first (`python3 crm.py verify-postings`).
+- For written questions, start from the saved answer in `answer-bank.md` and tailor it to this job. New questions: draft an answer from the resume and `my-facts.md`, show it, and once approved add it to the answer bank with the date.
 - Fill the form in the built-in browser using the job-search email, the base resume in `library/resumes/`, and the job's cover letter PDF. Answers come only from the resume, `my-facts.md` and what the user has said.
 - Stop before Submit and show the user every answer, until they say otherwise.
 - Never type passwords, create accounts, solve CAPTCHAs, or answer voluntary self-identification, disability or demographic questions. Hand those to the user.
